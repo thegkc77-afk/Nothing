@@ -66,6 +66,7 @@ export async function register(req, res, next) {
 
     return sendSuccess(res, 201, 'Account registered successfully.', {
       user: user.toJSON(),
+      token,
       redirectTo: '/onboarding',
     });
   } catch (err) {
@@ -98,6 +99,7 @@ export async function login(req, res, next) {
 
     return sendSuccess(res, 200, 'Logged in successfully.', {
       user: user.toJSON(),
+      token,
       redirectTo: user.onboardingCompleted ? '/app/dashboard' : '/onboarding',
     });
   } catch (err) {

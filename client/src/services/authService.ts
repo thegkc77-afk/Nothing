@@ -1,4 +1,4 @@
-import { apiRequest } from './apiClient';
+import { apiRequest, setSessionToken } from './apiClient';
 
 export interface BackendUser {
   _id: string;
@@ -9,26 +9,40 @@ export interface BackendUser {
 }
 
 export const authService = {
-  register(payload: { name: string; email?: string; phone?: string; password: string }) {
-    return apiRequest<{ user: BackendUser; redirectTo: string }>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+  async register(payload: { name: string; email?: string; phone?: string; password: string }) {
+    const data = await apiRequest<{ user: BackendUser; token?: string; redirectTo: string }>(
+      '/auth/register',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+    if (data.token) setSessionToken(data.token);
+    return data;
   },
 
-  login(payload: { identifier: string; password: string }) {
-    return apiRequest<{ user: BackendUser; redirectTo: string }>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+  async login(payload: { identifier: string; password: string }) {
+    const data = await apiRequest<{ user: BackendUser; token?: string; redirectTo: string }>(
+      '/auth/login',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+    if (data.token) setSessionToken(data.token);
+    return data;
   },
 
   getMe() {
     return apiRequest<{ user: BackendUser; profile: Record<string, unknown> | null }>('/auth/me');
   },
 
-  logout() {
-    return apiRequest<Record<string, never>>('/auth/logout', { method: 'POST' });
+  async logout() {
+    try {
+      return await apiRequest<Record<string, never>>('/auth/logout', { method: 'POST' });
+    } finally {
+      setSessionToken(null);
+    }
   },
 
   updateProfile(payload: { name?: string; email?: string; phone?: string }) {
@@ -38,7 +52,11 @@ export const authService = {
     });
   },
 
-  deleteAccount() {
-    return apiRequest<Record<string, never>>('/auth/account', { method: 'DELETE' });
+  async deleteAccount() {
+    try {
+      return await apiRequest<Record<string, never>>('/auth/account', { method: 'DELETE' });
+    } finally {
+      setSessionToken(null);
+    }
   },
 };

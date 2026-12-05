@@ -31,7 +31,7 @@ export function createApp() {
   app.use(helmet());
 
   const allowedOrigins = env.CLIENT_URL.split(',')
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   app.use(
@@ -39,7 +39,8 @@ export function createApp() {
       origin(origin, callback) {
         // Allow same-origin / server-to-server / Postman requests with no Origin header
         if (!origin) return callback(null, true);
-        if (allowedOrigins.includes(origin)) {
+        const normalizedOrigin = origin.replace(/\/+$/, '');
+        if (allowedOrigins.includes(normalizedOrigin)) {
           return callback(null, true);
         }
         return callback(new Error('Origin not allowed by CORS policy'));
@@ -52,7 +53,13 @@ export function createApp() {
   app.use(cookieParser());
   app.use(generalRateLimiter);
 
-  // Health check
+  // Root & Health check
+  app.get('/', (_req, res) => {
+    return sendSuccess(res, 200, 'FasalSapna API is running', {
+      health: '/api/health',
+    });
+  });
+
   app.get('/api/health', (_req, res) => {
     const dbConnected = isDatabaseConnected();
     return sendSuccess(res, dbConnected ? 200 : 503, 'FasalSapna API health check', {
