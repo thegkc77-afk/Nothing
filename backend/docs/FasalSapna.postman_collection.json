@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "FasalSapna API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ram Prasad\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
+            }
+          }
+        },
+        { "name": "Get Current User", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" } }
+      ]
+    },
+    {
+      "name": "Onboarding & Seasons",
+      "item": [
+        {
+          "name": "Save Farmer Profile",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/farmers/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferredName\": \"Ram Prasad\",\n  \"state\": \"Bihar\",\n  \"district\": \"Patna\",\n  \"landArea\": 2,\n  \"landUnit\": \"acres\",\n  \"irrigationType\": \"Tubewell\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Season",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/seasons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cropName\": \"Wheat\",\n  \"seasonName\": \"Rabi\",\n  \"expectedHarvestDate\": \"2027-04-20\",\n  \"expectedPaymentDate\": \"2027-05-30\",\n  \"cultivationBudget\": 26000,\n  \"estimatedRemainingExpenses\": 6000,\n  \"expectedYieldPerAcre\": 12.5,\n  \"expectedPricePerQuintal\": 2400,\n  \"householdExpenses\": 5000\n}"
+            }
+          }
+        },
+        { "name": "Complete Onboarding", "request": { "method": "POST", "url": "{{baseUrl}}/farmers/onboarding/complete" } }
+      ]
+    },
+    {
+      "name": "Goals, Expenses & Sync",
+      "item": [
+        {
+          "name": "Create Goal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/goals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seasonId\": \"{{seasonId}}\",\n  \"title\": \"Daughter's College Education\",\n  \"category\": \"education\",\n  \"targetAmount\": 30000,\n  \"deadline\": \"2027-05-15\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Expense",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/expenses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seasonId\": \"{{seasonId}}\",\n  \"category\": \"seeds\",\n  \"amount\": 4200,\n  \"description\": \"Certified wheat seeds\",\n  \"expenseDate\": \"2026-11-12\"\n}"
+            }
+          }
+        },
+        { "name": "Expense Summary", "request": { "method": "GET", "url": "{{baseUrl}}/expenses/summary" } },
+        {
+          "name": "Sync Offline Expenses",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/sync/expenses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expenses\": [\n    {\n      \"seasonId\": \"{{seasonId}}\",\n      \"category\": \"irrigation\",\n      \"amount\": 1000,\n      \"description\": \"Tubewell\",\n      \"expenseDate\": \"2026-12-01\",\n      \"clientMutationId\": \"mut-1\"\n    }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard, Planner, Simulator, Buyers, AI",
+      "item": [
+        { "name": "Get Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" } },
+        { "name": "Reverse Crop Plan", "request": { "method": "GET", "url": "{{baseUrl}}/planner/{{seasonId}}" } },
+        { "name": "Deadline Intelligence", "request": { "method": "GET", "url": "{{baseUrl}}/planner/{{seasonId}}/deadline" } },
+        {
+          "name": "Simulate Price Drop",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/simulator/compare",
+            "body": { "mode": "raw", "raw": "{\n  \"seasonId\": \"{{seasonId}}\",\n  \"expectedPricePerQuintal\": 2000\n}" }
+          }
+        },
+        { "name": "Compare Buyers", "request": { "method": "POST", "url": "{{baseUrl}}/buyers/compare" } },
+        {
+          "name": "Generate AI Plan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/ai/generate-plan",
+            "body": { "mode": "raw", "raw": "{\n  \"seasonId\": \"{{seasonId}}\"\n}" }
+          }
+        },
+        {
+          "name": "Chat AI Saathi",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/ai/chat",
+            "body": { "mode": "raw", "raw": "{\n  \"seasonId\": \"{{seasonId}}\",\n  \"question\": \"Can my harvest support my dream?\"\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}
